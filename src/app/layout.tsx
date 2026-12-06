@@ -9,6 +9,7 @@ import { FloatingDock } from "@/components/ui/floating-dock";
 import { CustomCursor } from "@/components/ui/custom-cursor";
 import { LenisProvider } from "@/components/LenisProvider";
 import { ScrollProgress } from "@/components/ui/scroll-progress";
+import { SITE_URL } from "@/lib/agent-profile";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -32,6 +33,11 @@ export const metadata: Metadata = {
   title: "Kaify",
   description:
     "Portfolio of Kaify — Full-stack Web2 & Web3 developer building AI-powered products at Onewave Studio, crafting high-performance dApps and smart contracts on Solana & EVM chains.",
+  alternates: {
+    types: {
+      "text/markdown": `${SITE_URL}/ai-agents.md`,
+    },
+  },
   icons: {
     icon: "/asta.jpeg",
     shortcut: "/asta.jpeg",

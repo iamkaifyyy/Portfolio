@@ -9,6 +9,7 @@ import { TextEffect } from "@/components/ui/text-effect";
 import { ProjectsSection } from "@/components/ui/projects-section";
 import { GithubGraph } from "@/components/ui/github-graph";
 import { TechStackSection } from "@/components/ui/tech-stack-section";
+import { AiAgentsSection } from "@/components/ui/ai-agents-section";
 import { FooterSection } from "@/components/ui/footer-section";
 import { OnewaveFooter } from "@/components/ui/onewave-footer";
 import { VisitorCounter } from "@/components/ui/visitor-counter";
@@ -299,6 +300,7 @@ export default function Home() {
             <ProjectsSection />
             <GithubGraph />
             <TechStackSection />
+            <AiAgentsSection />
             <FooterSection />
           </div>
         </main>

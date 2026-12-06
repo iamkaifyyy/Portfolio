@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { HomeIcon, FileText, MailIcon } from "lucide-react";
+import { HomeIcon, FileText, MailIcon, Bot } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -19,6 +19,7 @@ export type IconProps = React.HTMLAttributes<SVGElement>;
 const Icons = {
   home: (props: IconProps) => <HomeIcon {...props} />,
   resume: (props: IconProps) => <FileText {...props} />,
+  agents: (props: IconProps) => <Bot {...props} />,
   email: (props: IconProps) => <MailIcon {...props} />,
   linkedin: (props: IconProps) => (
     <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
@@ -40,6 +41,7 @@ const Icons = {
 const NAV_ITEMS = [
   { href: "/", icon: Icons.home, label: "Home", isExternal: false },
   { href: "/resume", icon: Icons.resume, label: "Resume", isExternal: false },
+  { href: "/ai-agents", icon: Icons.agents, label: "AI Agents", isExternal: false },
 ];
 
 const SOCIAL_ITEMS = [

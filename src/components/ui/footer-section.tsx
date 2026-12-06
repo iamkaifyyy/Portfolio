@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
 import { ArrowUp, Sparkles, Sun, Moon } from "lucide-react";
 import { VisitorCounter } from "@/components/ui/visitor-counter";
@@ -98,6 +99,27 @@ export function FooterSection() {
           className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors break-all"
         >
           mkaifm728@gmail.com
+        </a>
+        <span className="text-zinc-300 dark:text-zinc-700">•</span>
+        <Link
+          href="/ai-agents"
+          className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+        >
+          For AI Agents
+        </Link>
+        <span className="text-zinc-300 dark:text-zinc-700">•</span>
+        <a
+          href="/llms.txt"
+          className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+        >
+          llms.txt
+        </a>
+        <span className="text-zinc-300 dark:text-zinc-700">•</span>
+        <a
+          href="/sitemap.xml"
+          className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+        >
+          sitemap.xml
         </a>
       </div>
 
