@@ -18,6 +18,13 @@ interface GitHubContributionsResponse {
   contributions: ContributionDay[];
 }
 
+function formatLocalDate(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
 export function GitHubContributionsGraph({
   username = "iamkaifyyy",
 }: {
@@ -26,13 +33,26 @@ export function GitHubContributionsGraph({
   const [data, setData] = useState<GitHubContributionsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [currentDateKey, setCurrentDateKey] = useState(() =>
+    formatLocalDate(new Date())
+  );
+
+  // Automatically detect date changes (e.g. across midnight) so the heatmap moves to the new present date
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const nextKey = formatLocalDate(new Date());
+      setCurrentDateKey((prev) => (prev !== nextKey ? nextKey : prev));
+    }, 60_000);
+    return () => clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     const fetchContributions = async () => {
       try {
         setLoading(true);
         const response = await fetch(
-          `https://github-contributions-api.jogruber.de/v4/${username}?y=last`
+          `https://github-contributions-api.jogruber.de/v4/${username}?y=last`,
+          { cache: "no-store" }
         );
         if (!response.ok) throw new Error("Failed to fetch contributions");
         const json = await response.json();
@@ -44,7 +64,7 @@ export function GitHubContributionsGraph({
       }
     };
     fetchContributions();
-  }, [username]);
+  }, [username, currentDateKey]);
 
   if (loading) {
     return (
@@ -79,15 +99,18 @@ export function GitHubContributionsGraph({
 
   const contributions = data.contributions;
 
-  // Filter contributions from March 1, 2025 to current date
-  const march2025 = new Date("2025-02-02");
-  const today = new Date();
-  today.setHours(23, 59, 59, 999); // End of today
+  // Rolling 52-week (1-year) window ending on today's date so it always moves with the present date
+  const today = new Date(`${currentDateKey}T23:59:59.999`);
 
-  const filteredContributions = contributions.filter((contrib) => {
-    const contribDate = new Date(contrib.date);
-    return contribDate >= march2025 && contribDate <= today;
-  });
+  const startDate = new Date(`${currentDateKey}T00:00:00`);
+  startDate.setFullYear(startDate.getFullYear() - 1);
+
+  const startStr = formatLocalDate(startDate);
+  const todayStr = currentDateKey;
+
+  const filteredContributions = contributions.filter(
+    (contrib) => contrib.date >= startStr && contrib.date <= todayStr
+  );
 
   // Create a map of date to contribution for quick lookup
   const contribMap = new Map<
@@ -98,20 +121,15 @@ export function GitHubContributionsGraph({
     contribMap.set(contrib.date, contrib);
   });
 
-  // Set date range to March 1, 2025 to today
-  const firstDate = new Date(march2025);
-  const lastDate = new Date(today);
+  // Calculate the first Sunday on or before startDate (GitHub starts weeks on Sunday)
+  const firstSunday = new Date(startDate);
+  firstSunday.setDate(firstSunday.getDate() - firstSunday.getDay());
 
-  // Calculate the first Sunday (GitHub starts weeks on Sunday)
-  // Start from March 1, 2025
-  const firstSunday = new Date(march2025);
-  const firstDayOfWeek = firstSunday.getDay();
-  firstSunday.setDate(firstSunday.getDate() - firstDayOfWeek);
-
-  // Calculate total days and weeks from March 2025 to today
-  const totalDays = Math.ceil(
-    (lastDate.getTime() - firstSunday.getTime()) / (1000 * 60 * 60 * 24)
-  );
+  // Calculate total days and weeks from firstSunday to today
+  const totalDays =
+    Math.floor(
+      (today.getTime() - firstSunday.getTime()) / (1000 * 60 * 60 * 24)
+    ) + 1;
   const totalWeeks = Math.ceil(totalDays / 7);
 
   // Build weeks array (each week is a column with 7 days)
@@ -130,12 +148,11 @@ export function GitHubContributionsGraph({
       const currentDate = new Date(firstSunday);
       currentDate.setDate(currentDate.getDate() + weekIndex * 7 + dayIndex);
 
-      // Check if this date is within our range
-      const dateStr = currentDate.toISOString().split("T")[0];
+      const dateStr = formatLocalDate(currentDate);
 
       if (contribMap.has(dateStr)) {
         week.push(contribMap.get(dateStr)!);
-      } else if (currentDate >= firstDate && currentDate <= lastDate) {
+      } else if (dateStr >= startStr && dateStr <= todayStr) {
         // Date is in range but no contributions
         week.push({ date: dateStr, count: 0, level: 0 });
       } else {
@@ -146,6 +163,11 @@ export function GitHubContributionsGraph({
 
     weeks.push(week);
   }
+
+  const totalContributions = filteredContributions.reduce(
+    (sum, item) => sum + item.count,
+    0
+  );
 
   const getLevelColor = (level: number, count: number) => {
     if (count === 0) {
@@ -164,7 +186,19 @@ export function GitHubContributionsGraph({
   return (
     <div className="relative w-full max-w-2xl mx-auto rounded-2xl bg-zinc-50/60 dark:bg-zinc-900/40 p-4 sm:p-5 ring-1 ring-zinc-200/60 dark:ring-zinc-800/60 backdrop-blur-xs my-6 sm:my-8 shadow-xs">
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-sm md:text-base font-semibold text-zinc-900 dark:text-zinc-100">GitHub Contributions</h3>
+        <div className="flex items-baseline gap-2 flex-wrap">
+          <h3 className="text-sm md:text-base font-semibold text-zinc-900 dark:text-zinc-100">
+            GitHub Contributions
+          </h3>
+          <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+            Through{" "}
+            {today.toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            })}
+          </span>
+        </div>
         <a
           href={`https://github.com/${username}`}
           target="_blank"
@@ -218,7 +252,7 @@ export function GitHubContributionsGraph({
             {weeks.map((week, weekIndex) => {
               const weekDate = week.find((d) => d !== null);
               const weekMonth = weekDate
-                ? new Date(weekDate.date).getMonth()
+                ? new Date(`${weekDate.date}T00:00:00`).getMonth()
                 : -1;
               const isNewMonth =
                 weekIndex === 0 ||
@@ -226,7 +260,7 @@ export function GitHubContributionsGraph({
                   const prevWeek = weeks[weekIndex - 1];
                   const prevWeekDate = prevWeek.find((d) => d !== null);
                   const prevMonth = prevWeekDate
-                    ? new Date(prevWeekDate.date).getMonth()
+                    ? new Date(`${prevWeekDate.date}T00:00:00`).getMonth()
                     : -1;
                   return weekMonth !== prevMonth;
                 })();
@@ -236,9 +270,12 @@ export function GitHubContributionsGraph({
                   {/* Month label */}
                   {isNewMonth && weekDate && (
                     <div className="text-[10px] text-zinc-500 dark:text-zinc-400 h-3.5 mb-0.5 whitespace-nowrap font-medium">
-                      {new Date(weekDate.date).toLocaleDateString("en-US", {
-                        month: "short",
-                      })}
+                      {new Date(`${weekDate.date}T00:00:00`).toLocaleDateString(
+                        "en-US",
+                        {
+                          month: "short",
+                        }
+                      )}
                     </div>
                   )}
                   {!isNewMonth && <div className="h-3.5 mb-0.5"></div>}
@@ -283,14 +320,12 @@ export function GitHubContributionsGraph({
 
       {/* Legend */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-4 mt-5 pt-4 border-t border-zinc-200/50 dark:border-zinc-800/50">
-        {data.total && (
-          <div className="text-sm text-zinc-600 dark:text-zinc-400">
-            <span className="font-medium text-zinc-900 dark:text-zinc-50">
-              {data.total.lastYear.toLocaleString()}
-            </span>{" "}
-            contributions in the last year
-          </div>
-        )}
+        <div className="text-sm text-zinc-600 dark:text-zinc-400">
+          <span className="font-medium text-zinc-900 dark:text-zinc-50">
+            {(data.total?.lastYear ?? totalContributions).toLocaleString()}
+          </span>{" "}
+          contributions in the past year
+        </div>
         <div className="flex items-center gap-2.5 text-[10px] text-zinc-600 dark:text-zinc-400">
           <span className="font-medium">Less</span>
           <div className="flex gap-0.5">

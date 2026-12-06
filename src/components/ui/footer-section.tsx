@@ -114,6 +114,13 @@ export function FooterSection() {
         >
           llms.txt
         </a>
+        <span className="text-zinc-300 dark:text-zinc-700">•</span>
+        <a
+          href="/sitemap.xml"
+          className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+        >
+          sitemap.xml
+        </a>
       </div>
 
       {/* Bottom Row: Flipping text + Theme Switcher */}
