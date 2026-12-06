@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { buildAgentMarkdown, SITE_URL, profile } from "@/lib/agent-profile";
-import { CopyMarkdownButton } from "@/components/copy-markdown-button";
 
 export const metadata: Metadata = {
   title: `AI Agents Portfolio | ${profile.name}`,
@@ -33,7 +32,6 @@ export default function AiAgentsPage() {
         <span>
           text/markdown · {lineCount} lines · {wordCount.toLocaleString()} words
         </span>
-        <CopyMarkdownButton text={markdown} />
       </div>
 
       <pre className="mt-3 overflow-x-auto whitespace-pre-wrap rounded-lg border border-neutral-500/30 p-4 text-xs leading-relaxed">

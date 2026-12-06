@@ -1,23 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { Bot, FileText, ArrowUpRight, Copy, Check } from "lucide-react";
-import { buildAgentMarkdown } from "@/lib/agent-profile";
+import { Bot, FileText, ArrowUpRight } from "lucide-react";
 
 export function AiAgentsSection() {
-  const [copied, setCopied] = useState(false);
-
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(buildAgentMarkdown());
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      /* clipboard blocked: ignore */
-    }
-  }
-
   return (
     <section className="w-full flex flex-col gap-3 mt-4 mb-10">
       <div className="flex items-center justify-between gap-2">
@@ -25,23 +11,6 @@ export function AiAgentsSection() {
           <Bot className="w-4 h-4 text-zinc-600 dark:text-zinc-400" />
           <span>For AI Agents</span>
         </h3>
-
-        <button
-          onClick={handleCopy}
-          className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-        >
-          {copied ? (
-            <>
-              <Check className="w-3.5 h-3.5 text-emerald-500" />
-              <span>Copied</span>
-            </>
-          ) : (
-            <>
-              <Copy className="w-3.5 h-3.5" />
-              <span>Copy markdown</span>
-            </>
-          )}
-        </button>
       </div>
 
       <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
